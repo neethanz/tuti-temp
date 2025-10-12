@@ -6,23 +6,28 @@
  */
 
 import React from 'react';
-import { StatusBar, StyleSheet, useColorScheme, View, Text } from 'react-native';
 import {
-  SafeAreaProvider,
-} from 'react-native-safe-area-context';
+  StatusBar,
+  StyleSheet,
+  View,
+  Text,
+  ActivityIndicator,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { NavigationContainer } from '@react-navigation/native';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { AuthScreen } from './src/screens/AuthScreen';
-import { HomeScreen } from './src/screens/HomeScreen';
+import { MainTabNavigator } from './src/navigation/MainTabNavigator';
+import { colors } from './src/theme';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+      <SafeAreaView style={styles.container} edges={['top','bottom']}>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </SafeAreaView>
     </SafeAreaProvider>
   );
 }
@@ -33,31 +38,36 @@ function AppContent() {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Loading...</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      {user ? <HomeScreen /> : <AuthScreen />}
-    </View>
+    <NavigationContainer>
+      <View style={styles.container}>
+        {!user ? <MainTabNavigator /> : <AuthScreen />}
+      </View>
+    </NavigationContainer>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: colors.background,
   },
   loadingText: {
     fontSize: 18,
-    color: '#666',
+    color: colors.textSecondary,
+    marginTop: 16,
   },
 });
 

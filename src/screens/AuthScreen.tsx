@@ -10,7 +10,16 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useAuth } from '../contexts/AuthContext';
+import {
+  colors,
+  spacing,
+  borderRadius,
+  fontSize,
+  fontWeight,
+  shadows,
+} from '../theme';
 
 export const AuthScreen: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -26,7 +35,7 @@ export const AuthScreen: React.FC = () => {
     }
 
     setLoading(true);
-    const { error } = isSignUp 
+    const { error } = isSignUp
       ? await signUp(email, password)
       : await signIn(email, password);
 
@@ -43,60 +52,105 @@ export const AuthScreen: React.FC = () => {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View style={styles.formContainer}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
+          {/* App Icon with Gradient */}
+          <View style={styles.iconContainer}>
+            <LinearGradient
+              colors={['#3B82F6', '#9333EA']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.iconGradient}
+            >
+              <Text style={styles.iconText}>₹</Text>
+            </LinearGradient>
+          </View>
+
+          {/* Title Section */}
           <Text style={styles.title}>
             {isSignUp ? 'Create Account' : 'Welcome Back'}
           </Text>
           <Text style={styles.subtitle}>
-            {isSignUp ? 'Sign up to get started' : 'Sign in to continue'}
+            {isSignUp ? 'Join us to get started' : 'Sign in to your account'}
           </Text>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
+          {/* Input Fields */}
+          <View style={styles.form}>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={[styles.input, email && styles.inputFilled]}
+                placeholder="Email Address"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholderTextColor={colors.textTertiary}
+              />
+            </View>
+
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={[styles.input, password && styles.inputFilled]}
+                placeholder="Password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                placeholderTextColor={colors.textTertiary}
+              />
+            </View>
+            {/* Primary Button */}
+            <TouchableOpacity
+              style={[styles.primaryButton, loading && styles.buttonDisabled]}
+              onPress={handleAuth}
+              disabled={loading}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={
+                  loading ? ['#9CA3AF', '#9CA3AF'] : ['#3B82F6', '#2563EB']
+                }
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.buttonGradient}
+              >
+                <Text style={styles.primaryButtonText}>
+                  {loading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Log In'}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.divider}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>OR</Text>
+              <View style={styles.dividerLine} />
+            </View>
+
+            {/* Google Sign In Button */}
+            <TouchableOpacity style={styles.googleButton} activeOpacity={0.8}>
+              <Text style={styles.googleIcon}>G</Text>
+              <Text style={styles.googleButtonText}>Continue with Google</Text>
+            </TouchableOpacity>
           </View>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your password"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoCapitalize="none"
-            />
-          </View>
-
-          <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleAuth}
-            disabled={loading}
-          >
-            <Text style={styles.buttonText}>
-              {loading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Sign In'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.switchButton}
-            onPress={() => setIsSignUp(!isSignUp)}
-          >
-            <Text style={styles.switchText}>
+          {/* Switch Auth Mode */}
+          <View style={styles.switchContainer}>
+            <Text style={styles.switchPrompt}>
               {isSignUp
-                ? 'Already have an account? Sign In'
-                : "Don't have an account? Sign Up"}
+                ? 'Already have an account? '
+                : "Don't have an account? "}
             </Text>
-          </TouchableOpacity>
+            <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}>
+              <Text style={styles.switchButton}>
+                {isSignUp ? 'Log In' : 'Sign Up'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -106,77 +160,158 @@ export const AuthScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: colors.background,
   },
   scrollContainer: {
     flexGrow: 1,
     justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.massive,
   },
-  formContainer: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
+  content: {
+    width: '100%',
   },
+  // Icon with Gradient
+  iconContainer: {
+    alignItems: 'center',
+    marginBottom: spacing.xxl,
+  },
+  iconGradient: {
+    width: 80,
+    height: 80,
+    borderRadius: borderRadius.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconText: {
+    fontSize: 36,
+    color: colors.textWhite,
+    fontWeight: fontWeight.bold,
+  },
+  // Title Section
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1a1a1a',
+    fontSize: fontSize.xxxl,
+    fontWeight: fontWeight.bold,
+    color: colors.textPrimary,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: fontSize.base,
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 32,
+    marginBottom: spacing.xxxl,
   },
-  inputContainer: {
-    marginBottom: 20,
+  // Form Section
+  form: {
+    marginBottom: spacing.xxl,
   },
-  label: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+  // Input with Floating Label
+  inputWrapper: {
+    position: 'relative',
+    marginBottom: spacing.xl,
   },
   input: {
+    height: 56,
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    borderColor: colors.border,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.lg,
+    fontSize: fontSize.base,
+    color: colors.textPrimary,
+    backgroundColor: colors.background,
   },
-  button: {
-    backgroundColor: '#007AFF',
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 16,
+  inputFilled: {
+    borderColor: colors.primary,
+  },
+  floatingLabel: {
+    position: 'absolute',
+    left: spacing.lg,
+    top: 16,
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+    backgroundColor: colors.background,
+    paddingHorizontal: 4,
+  },
+  floatingLabelActive: {
+    top: -8,
+    fontSize: fontSize.xs,
+    color: colors.primary,
+  },
+  // Primary Button
+  primaryButton: {
+    height: 56,
+    borderRadius: borderRadius.md,
+    overflow: 'hidden',
+    marginTop: spacing.lg,
+    ...shadows.md,
   },
   buttonDisabled: {
-    backgroundColor: '#ccc',
+    opacity: 0.6,
   },
-  buttonText: {
-    color: 'white',
-    fontSize: 18,
-    fontWeight: '600',
+  buttonGradient: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: {
+    color: colors.textWhite,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+  },
+  // Divider
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: spacing.xxl,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    marginHorizontal: spacing.lg,
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+  },
+  // Google Button
+  googleButton: {
+    height: 56,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.background,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadows.sm,
+  },
+  googleIcon: {
+    fontSize: fontSize.xl,
+    fontWeight: fontWeight.bold,
+    color: colors.error,
+    marginRight: spacing.md,
+  },
+  googleButtonText: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.medium,
+    color: colors.textPrimary,
+  },
+  // Switch Auth Mode
+  switchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.xxl,
+  },
+  switchPrompt: {
+    fontSize: fontSize.base,
+    color: colors.textSecondary,
   },
   switchButton: {
-    marginTop: 24,
-    alignItems: 'center',
-  },
-  switchText: {
-    color: '#007AFF',
-    fontSize: 16,
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold,
+    color: colors.primary,
   },
 });
