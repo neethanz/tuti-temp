@@ -1,52 +1,69 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
   Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
+import { signUpSuccess, setLoading, setError, clearError } from '../redux/feature/authSlice';
+import { RootState } from '../redux/store';
 import {
-  colors,
-  spacing,
   borderRadius,
+  colors,
   fontSize,
   fontWeight,
   shadows,
+  spacing,
 } from '../theme';
-import { signIn, signUp, clearError } from '../redux/feature/authSlice';
-import { RootState } from '../redux/store';
 
-export const AuthScreen: React.FC = () => {
+interface SignUpScreenProps {
+  onNavigateToSignIn: () => void;
+}
+
+export const SignUpScreen: React.FC<SignUpScreenProps> = ({ onNavigateToSignIn }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const dispatch = useDispatch();
   const { loading, error } = useSelector((state: RootState) => state.auth);
 
-  const handleAuth = async () => {
-    if (!email || !password) {
+  const handleSignUp = async () => {
+    if (!email || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
+      return;
+    }
+
     dispatch(clearError());
+    dispatch(setLoading(true));
     
     try {
-      if (isSignUp) {
-        await dispatch(signUp({ email, password })).unwrap();
-        Alert.alert('Success', 'Check your email for verification link');
-      } else {
-        await dispatch(signIn({ email, password })).unwrap();
-      }
+      // Simulate API call delay
+      await new Promise<void>(resolve => setTimeout(() => resolve(), 1000));
+      
+      // Create dummy user
+      const dummyUser = {
+        id: Date.now().toString(),
+        email: email,
+        name: email.split('@')[0] || 'User',
+      };
+      
+      dispatch(signUpSuccess(dummyUser));
+      Alert.alert('Success', 'Account created successfully!');
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Authentication failed');
+      dispatch(setError('Sign up failed'));
+      Alert.alert('Error', 'Sign up failed');
     }
   };
 
@@ -73,12 +90,8 @@ export const AuthScreen: React.FC = () => {
           </View>
 
           {/* Title Section */}
-          <Text style={styles.title}>
-            {isSignUp ? 'Create Account' : 'Welcome Back'}
-          </Text>
-          <Text style={styles.subtitle}>
-            {isSignUp ? 'Join us to get started' : 'Sign in to your account'}
-          </Text>
+          <Text style={styles.title}>Create Account</Text>
+          <Text style={styles.subtitle}>Join us to get started</Text>
 
           {/* Input Fields */}
           <View style={styles.form}>
@@ -106,23 +119,36 @@ export const AuthScreen: React.FC = () => {
                 placeholderTextColor={colors.textTertiary}
               />
             </View>
-            {/* Primary Button */}
+
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={[styles.input, confirmPassword && styles.inputFilled]}
+                placeholder="Confirm Password"
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                placeholderTextColor={colors.textTertiary}
+              />
+            </View>
+
+            {/* Sign Up Button */}
             <TouchableOpacity
               style={[styles.primaryButton, loading && styles.buttonDisabled]}
-              onPress={handleAuth}
+              onPress={handleSignUp}
               disabled={loading}
               activeOpacity={0.8}
             >
               <LinearGradient
                 colors={
-                  loading ? ['#9CA3AF', '#9CA3AF'] : ['#3B82F6', '#2563EB']
+                  loading ? ['#9CA3AF', '#9CA3AF'] : ['#10B981', '#059669']
                 }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.buttonGradient}
               >
                 <Text style={styles.primaryButtonText}>
-                  {loading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Log In'}
+                  {loading ? 'Creating Account...' : 'Sign Up'}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
@@ -134,24 +160,18 @@ export const AuthScreen: React.FC = () => {
               <View style={styles.dividerLine} />
             </View>
 
-            {/* Google Sign In Button */}
+            {/* Google Sign Up Button */}
             <TouchableOpacity style={styles.googleButton} activeOpacity={0.8}>
               <Text style={styles.googleIcon}>G</Text>
-              <Text style={styles.googleButtonText}>Continue with Google</Text>
+              <Text style={styles.googleButtonText}>Sign up with Google</Text>
             </TouchableOpacity>
           </View>
 
-          {/* Switch Auth Mode */}
+          {/* Switch to Sign In */}
           <View style={styles.switchContainer}>
-            <Text style={styles.switchPrompt}>
-              {isSignUp
-                ? 'Already have an account? '
-                : "Don't have an account? "}
-            </Text>
-            <TouchableOpacity onPress={() => setIsSignUp(!isSignUp)}>
-              <Text style={styles.switchButton}>
-                {isSignUp ? 'Log In' : 'Sign Up'}
-              </Text>
+            <Text style={styles.switchPrompt}>Already have an account? </Text>
+            <TouchableOpacity onPress={onNavigateToSignIn}>
+              <Text style={styles.switchButton}>Sign In</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -226,20 +246,6 @@ const styles = StyleSheet.create({
   },
   inputFilled: {
     borderColor: colors.primary,
-  },
-  floatingLabel: {
-    position: 'absolute',
-    left: spacing.lg,
-    top: 16,
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    backgroundColor: colors.background,
-    paddingHorizontal: 4,
-  },
-  floatingLabelActive: {
-    top: -8,
-    fontSize: fontSize.xs,
-    color: colors.primary,
   },
   // Primary Button
   primaryButton: {
