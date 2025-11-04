@@ -8,10 +8,11 @@ import {
   ScrollView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useAuth } from '../contexts/AuthContext';
+import { useSelector } from 'react-redux';
 import { colors, spacing, borderRadius, fontSize, fontWeight, shadows } from '../theme';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootState } from '../redux/store';
 
 type RootStackParamList = {
   MainTabs: undefined;
@@ -21,7 +22,7 @@ type RootStackParamList = {
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const HomeScreen: React.FC = () => {
-  const { user } = useAuth();
+  const { user } = useSelector((state: RootState) => state.auth);
   const navigation = useNavigation<NavigationProp>();
 
   const recentRestaurants = [

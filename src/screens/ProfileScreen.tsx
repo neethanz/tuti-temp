@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-import { useAuth } from '../contexts/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   colors,
   spacing,
@@ -17,14 +17,18 @@ import {
   fontWeight,
   shadows,
 } from '../theme';
+import { signOut } from '../redux/feature/authSlice';
+import { RootState } from '../redux/store';
 
 export const ProfileScreen: React.FC = () => {
-  const { user, signOut } = useAuth();
+  const dispatch = useDispatch();
+  const { user } = useSelector((state: RootState) => state.auth);
 
   const handleSignOut = async () => {
-    const { error } = await signOut();
-    if (error) {
-      Alert.alert('Error', error.message);
+    try {
+      await dispatch(signOut()).unwrap();
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Sign out failed');
     }
   };
 

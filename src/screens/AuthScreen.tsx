@@ -11,7 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { useAuth } from '../contexts/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   colors,
   spacing,
@@ -20,13 +20,15 @@ import {
   fontWeight,
   shadows,
 } from '../theme';
+import { signIn, signUp, clearError } from '../redux/feature/authSlice';
+import { RootState } from '../redux/store';
 
 export const AuthScreen: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const dispatch = useDispatch();
+  const { loading, error } = useSelector((state: RootState) => state.auth);
 
   const handleAuth = async () => {
     if (!email || !password) {
@@ -34,17 +36,18 @@ export const AuthScreen: React.FC = () => {
       return;
     }
 
-    setLoading(true);
-    const { error } = isSignUp
-      ? await signUp(email, password)
-      : await signIn(email, password);
-
-    if (error) {
-      Alert.alert('Error', error.message);
-    } else if (isSignUp) {
-      Alert.alert('Success', 'Check your email for verification link');
+    dispatch(clearError());
+    
+    try {
+      if (isSignUp) {
+        await dispatch(signUp({ email, password })).unwrap();
+        Alert.alert('Success', 'Check your email for verification link');
+      } else {
+        await dispatch(signIn({ email, password })).unwrap();
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Authentication failed');
     }
-    setLoading(false);
   };
 
   return (

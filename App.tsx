@@ -5,32 +5,37 @@
  * @format
  */
 
-import { NavigationContainer } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { CartProvider } from './src/contexts/CartContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { colors } from './src/theme';
 import { Provider } from 'react-redux';
 import { store } from './src/redux/store';
+import { initializeAuth } from './src/redux/feature/authSlice';
+import { RootState } from './src/redux/store';
 
 function App() {
   return (
     <SafeAreaProvider>
       <Provider store={store}>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
+        <AppContent />
       </Provider>
     </SafeAreaProvider>
   );
 }
 
 function AppContent() {
-  const { user, loading } = useAuth();
+  const dispatch = useDispatch();
+  const { user, loading } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    dispatch(initializeAuth());
+  }, [dispatch]);
 
   if (loading) {
     return (
@@ -44,7 +49,7 @@ function AppContent() {
   return (
     <NavigationContainer>
       <CartProvider>
-        {!user ? (
+        {user ? (
           <AppNavigator />
         ) : (
           <SafeAreaView style={styles.container}>
