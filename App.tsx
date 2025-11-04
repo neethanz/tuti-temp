@@ -14,13 +14,17 @@ import { CartProvider } from './src/contexts/CartContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { colors } from './src/theme';
+import { Provider } from 'react-redux';
+import { store } from './src/redux/store';
 
 function App() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <AppContent />
-      </AuthProvider>
+      <Provider store={store}>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </Provider>
     </SafeAreaProvider>
   );
 }
