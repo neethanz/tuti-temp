@@ -9,10 +9,26 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAuth } from '../contexts/AuthContext';
-import { colors, spacing, borderRadius, fontSize, fontWeight } from '../theme';
+import { colors, spacing, borderRadius, fontSize, fontWeight, shadows } from '../theme';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+type RootStackParamList = {
+  MainTabs: undefined;
+  Restaurant: { restaurantId: string; restaurantName: string };
+};
+
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export const HomeScreen: React.FC = () => {
   const { user } = useAuth();
+  const navigation = useNavigation<NavigationProp>();
+
+  const recentRestaurants = [
+    { id: '1', name: 'The Garden Bistro', cuisine: 'Continental', rating: '4.5', visits: 3 },
+    { id: '2', name: 'Spice Paradise', cuisine: 'Indian', rating: '4.7', visits: 5 },
+    { id: '3', name: 'Café Delight', cuisine: 'Coffee & Snacks', rating: '4.3', visits: 2 },
+  ];
 
   return (
     <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
@@ -49,6 +65,48 @@ export const HomeScreen: React.FC = () => {
           </View>
         </LinearGradient>
       </TouchableOpacity>
+
+      {/* Recent Restaurants Section */}
+      <View style={styles.sectionContainer}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Restaurants</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAllText}>See All</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.restaurantsGrid}>
+          {recentRestaurants.map((restaurant) => (
+            <TouchableOpacity
+              key={restaurant.id}
+              style={styles.restaurantCard}
+              onPress={() =>
+                navigation.navigate('Restaurant', {
+                  restaurantId: restaurant.id,
+                  restaurantName: restaurant.name,
+                })
+              }
+              activeOpacity={0.9}
+            >
+              <View style={styles.restaurantIconContainer}>
+                <Text style={styles.restaurantIcon}>🍽️</Text>
+              </View>
+              <Text style={styles.restaurantName}>{restaurant.name}</Text>
+              <Text style={styles.restaurantCuisine}>{restaurant.cuisine}</Text>
+              <View style={styles.restaurantStats}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statIcon}>⭐</Text>
+                  <Text style={styles.statText}>{restaurant.rating}</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <Text style={styles.statIcon}>👥</Text>
+                  <Text style={styles.statText}>{restaurant.visits}</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
 
       {/* Recent Paid Shops */}
       <View style={styles.section}>
@@ -422,5 +480,64 @@ const styles = StyleSheet.create({
   },
   bottomSpacer: {
     height: spacing.xxxl,
+  },
+  // Restaurant Section Styles
+  sectionContainer: {
+    marginBottom: spacing.xxl,
+  },
+  seeAllText: {
+    fontSize: fontSize.sm,
+    color: colors.primary,
+    fontWeight: fontWeight.medium,
+  },
+  restaurantsGrid: {
+    paddingHorizontal: spacing.xl,
+    gap: spacing.md,
+  },
+  restaurantCard: {
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    ...shadows.md,
+  },
+  restaurantIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  restaurantIcon: {
+    fontSize: 28,
+  },
+  restaurantName: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.semibold,
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  restaurantCuisine: {
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+    marginBottom: spacing.md,
+  },
+  restaurantStats: {
+    flexDirection: 'row',
+    gap: spacing.lg,
+  },
+  statItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  statIcon: {
+    fontSize: fontSize.sm,
+  },
+  statText: {
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
   },
 });

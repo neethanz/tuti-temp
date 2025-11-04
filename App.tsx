@@ -5,29 +5,22 @@
  * @format
  */
 
-import React from 'react';
-import {
-  StatusBar,
-  StyleSheet,
-  View,
-  Text,
-  ActivityIndicator,
-} from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
+import React from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
+import { CartProvider } from './src/contexts/CartContext';
+import { AppNavigator } from './src/navigation/AppNavigator';
 import { AuthScreen } from './src/screens/AuthScreen';
-import { MainTabNavigator } from './src/navigation/MainTabNavigator';
 import { colors } from './src/theme';
 
 function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container} edges={['top','bottom']}>
-        <AuthProvider>
-          <AppContent />
-        </AuthProvider>
-      </SafeAreaView>
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
@@ -46,9 +39,15 @@ function AppContent() {
 
   return (
     <NavigationContainer>
-      <View style={styles.container}>
-        {!user ? <MainTabNavigator /> : <AuthScreen />}
-      </View>
+      <CartProvider>
+        {!user ? (
+          <AppNavigator />
+        ) : (
+          <SafeAreaView style={styles.container}>
+            <AuthScreen />
+          </SafeAreaView>
+        )}
+      </CartProvider>
     </NavigationContainer>
   );
 }
